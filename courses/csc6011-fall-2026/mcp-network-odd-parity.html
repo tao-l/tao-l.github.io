@@ -1,0 +1,398 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>DFA and MCP network for odd-parity strings</title>
+  <style>
+    :root { color-scheme: light; --ink:#182b32; --secondary:#4b6169; --edge:#7a8993; --rule:#d4dedd; --teal:#006b58; --fire:#ceeee2; --pulse:#a34f09; --paper:#f4f7f5; }
+    * { box-sizing:border-box; }
+    body { margin:0; color:var(--ink); background:var(--paper); font: 17px/1.45 "Inter",-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif; }
+    main { max-width:1510px; min-height:100svh; margin:auto; display:flex; flex-direction:column; justify-content:center; padding:clamp(18px,3.4vh,44px) clamp(18px,4.5vw,78px); }
+    h1,h2,p { margin:0; }
+    h1 { font-size:clamp(27px,3.1vw,53px); line-height:1.12; font-weight:680; letter-spacing:-.042em; }
+    header p { margin-top:6px; color:var(--secondary); font-size:clamp(16px,1.45vw,22px); }
+    .workspace { display:grid; grid-template-columns:minmax(0,.93fr) minmax(0,1.58fr); margin:clamp(12px,2.5vh,28px) 0 0; background:#fff; border:1px solid var(--rule); border-radius:15px; overflow:hidden; }
+    figure { margin:0; min-width:0; padding:clamp(12px,1.6vw,24px); display:grid; grid-template-rows:auto 1fr auto; align-items:center; gap:6px; }
+    figure h2 { color:var(--ink); font-size:clamp(17px,1.5vw,23px); line-height:1.2; margin:0; }
+    .network-panel { border-left:1px solid var(--rule); }
+    svg { display:block; width:100%; }
+    #network { height:clamp(230px,40vh,440px); }
+    #dfa { height:auto; max-height:clamp(185px,30vh,310px); }
+    .dfa-edge path,.start-arrow { fill:none; stroke:var(--edge); stroke-width:2.4; marker-end:url(#dfa-arrow); }
+    .dfa-edge text { font-weight:650; font-size:19px; }
+    .dfa-edge rect { fill:white; }
+    .dfa-edge.selected path { stroke:var(--teal); stroke-width:4; marker-end:url(#match-arrow); }
+    .dfa-edge.selected rect { fill:var(--teal); }
+    .dfa-edge.selected text { fill:#fff; }
+    .state circle { fill:#fff; stroke:#677c85; stroke-width:2; }
+    .state circle.inner { fill:none; stroke-width:1.4; }
+    .state.current circle { stroke:var(--teal); }
+    .state.current circle.outer { fill:var(--fire); stroke-width:3; }
+    .state .state-name { font-size:23px; }
+    .state .state-meaning { font-size:12px; }
+    .wire { stroke:var(--edge); stroke-width:2; fill:none; marker-end:url(#arrow); }
+    .wire.arriving { stroke:var(--pulse); stroke-width:3.2; marker-end:url(#live-arrow); }
+    .wire.contributing { stroke:var(--teal); stroke-width:4.2; marker-end:url(#network-match-arrow); }
+    .disc { fill:#fff; stroke:#677c85; stroke-width:1.8; }
+    .halo { fill:none; stroke:transparent; }
+    .neuron.firing .disc { fill:var(--fire); stroke:var(--teal); stroke-width:3; }
+    .neuron.firing .halo { stroke:var(--teal); stroke-width:1; }
+    .neuron.matched .disc { fill:var(--teal); stroke-width:3.2; }
+    .neuron.matched .halo { stroke:#b8e4d8; stroke-width:1.25; }
+    .neuron.matched text { fill:white; }
+    svg text { fill:var(--ink); font-family:inherit; text-anchor:middle; pointer-events:none; }
+    .name { font-size:22px; font-weight:680; }
+    .state .state-name, .name.start, .name.transition { font-family:inherit; font-weight:650; }
+    .name.transition { font-size:20px; }
+    .threshold { font-size:13px; font-weight:650; }
+    figcaption { display:flex; justify-content:center; flex-wrap:wrap; gap:3px 17px; padding:7px 0 0; color:var(--secondary); font-size:clamp(12px,1.05vw,16px); }
+    figcaption span { white-space:nowrap; }
+    #transition-detail { justify-content:flex-start; font-weight:600; color:var(--teal); min-height:2.6em; align-content:center; }
+    .key-dot { display:inline-block; width:.86em; height:.86em; background:var(--fire); border:2px solid var(--teal); border-radius:50%; vertical-align:-.04em; margin-right:.24em; }
+    .key-arrow { color:var(--pulse); font-weight:800; }
+    .key-match { color:var(--teal); font-weight:800; }
+    aside { grid-column:1/-1; border-top:1px solid var(--rule); padding:clamp(14px,1.6vw,24px); display:grid; grid-template-columns:.7fr 1.3fr 1fr 1.2fr; align-items:start; gap:clamp(14px,2vw,30px); }
+    #clock { font-size:clamp(23px,2.35vw,37px); line-height:1.15; letter-spacing:-.045em; font-weight:650; }
+    #clock span { font-size:.55em; font-weight:450; color:var(--secondary); letter-spacing:normal; }
+    h2 { font-size:clamp(13px,1.08vw,17px); font-weight:600; color:var(--secondary); margin-bottom:5px; }
+    aside, aside section { min-width:0; }
+    .word-field { position:relative; background:white; border-radius:5px; font:600 clamp(18px,1.65vw,26px)/1.3 ui-monospace,monospace; letter-spacing:.08em; }
+    .word-track { position:absolute; inset:calc(1px + .38em) calc(1px + .55em); overflow:hidden; pointer-events:none; }
+    #word-read { --bit-width:calc(1ch + .08em); position:relative; display:block; height:100%; width:calc(var(--read-bits,0) * var(--bit-width)); background:var(--fire); }
+    #word-read.receiving { --current-bit-width:var(--bit-width); }
+    #word-divider { position:absolute; inset-block:0; left:max(0px, calc(100% - var(--current-bit-width,0px) - 2px)); width:2px; background:var(--teal); }
+    #word { position:relative; display:block; width:100%; padding:.38em .55em; border:1px solid #9cacab; border-radius:5px; background:transparent; color:var(--ink); font:inherit; letter-spacing:inherit; }
+    #word:focus-visible { outline:2px solid var(--teal); outline-offset:2px; }
+    #word[aria-invalid="true"] { border-color:#983d23; }
+    .value { font-size:clamp(18px,1.6vw,26px); line-height:1.25; font-weight:600; }
+    #firing span { white-space:nowrap; }
+    #output-heading { overflow-wrap:anywhere; max-height:5.8em; overflow-y:auto; }
+    .verdict { border-left:1px solid var(--rule); padding-left:clamp(14px,1.5vw,24px); }
+    .verdict.accept .value { color:var(--teal); }
+    footer { display:flex; gap:12px; align-items:center; justify-content:flex-end; padding-top:clamp(12px,2vh,24px); }
+    .controls { display:flex; gap:8px; }
+    button { appearance:none; font:600 16px/1.2 inherit; font-family:inherit; font-size:16px; font-weight:600; border-radius:8px; border:1px solid #b5c4c7; padding:10px 16px; cursor:pointer; white-space:nowrap; color:var(--ink); background:#fff; }
+    #next { color:white; background:var(--ink); border-color:var(--ink); }
+    button:disabled { opacity:.42; cursor:default; }
+    button:focus-visible { outline:3px solid #13947a; outline-offset:3px; }
+    .sr-only { position:absolute; width:1px; height:1px; overflow:hidden; clip-path:inset(50%); }
+    @media(min-width:751px) and (max-height:780px) {
+      main { padding-top:16px; padding-bottom:16px; }
+      #network { height:37vh; }
+    }
+    @media(max-width:750px) {
+      main { justify-content:flex-start; }
+      .workspace { grid-template-columns:1fr; }
+      .network-panel { border-left:0; border-top:1px solid var(--rule); }
+      #dfa { max-height:155px; } #network { height:auto; max-height:330px; }
+      #transition-detail { justify-content:center; min-height:1.5em; }
+      aside { grid-template-columns:1fr 1fr; gap:12px; }
+      .verdict { border:0; padding:0; }
+      footer { flex-wrap:wrap; }
+      figcaption { font-size:12px; }
+    }
+    @media(max-width:410px) { main { padding:12px 8px; } figure { padding:11px 8px; } aside { padding:12px; } button { padding:9px 13px; } }
+  </style>
+</head>
+<body>
+  <main>
+    <header><h1>DFA and MCP network for odd-parity strings</h1><p>Both machines accept a binary string if it contains an odd number of 1s.</p></header>
+    <div class="workspace">
+      <figure class="dfa-panel">
+        <h2>Deterministic finite automaton</h2>
+        <svg id="dfa" viewBox="0 0 350 195" role="img" aria-labelledby="dfa-title dfa-desc">
+          <title id="dfa-title">Odd-parity DFA</title>
+          <desc id="dfa-desc">The start state E is even. The double circle marks O, the accepting odd state. A zero keeps the state and a one switches it. The highlighted arrow matches the firing transition neuron.</desc>
+          <defs>
+            <marker id="dfa-arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="9" markerHeight="9" orient="auto" markerUnits="userSpaceOnUse"><path d="M0,0 L10,5 L0,10 Z" fill="#7a8993"/></marker>
+            <marker id="match-arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="11" markerHeight="11" orient="auto" markerUnits="userSpaceOnUse"><path d="M0,0 L10,5 L0,10 Z" fill="#006b58"/></marker>
+          </defs>
+          <path class="start-arrow" d="M10,110 H52"/>
+          <g class="dfa-edge" data-transition="E0"><title>E on 0 stays in E</title>
+            <path d="M66,87 C19,15 146,15 106,85"/><rect x="73" y="22" width="24" height="25" rx="6"/><text x="85" y="41">0</text>
+          </g>
+          <g class="dfa-edge" data-transition="O0"><title>O on 0 stays in O</title>
+            <path d="M231,87 C184,15 311,15 271,85"/><rect x="238" y="22" width="24" height="25" rx="6"/><text x="250" y="41">0</text>
+          </g>
+          <g class="dfa-edge" data-transition="E1"><title>E on 1 goes to O</title>
+            <path d="M114,96 Q168,58 220,96"/><rect x="156" y="64" width="24" height="25" rx="6"/><text x="168" y="83">1</text>
+          </g>
+          <g class="dfa-edge" data-transition="O1"><title>O on 1 goes to E</title>
+            <path d="M222,129 Q168,172 113,129"/><rect x="156" y="142" width="24" height="25" rx="6"/><text x="168" y="161">1</text>
+          </g>
+          <g class="state" data-state="E"><circle class="outer" cx="85" cy="110" r="31"/><text class="state-name" x="85" y="110">E</text><text class="state-meaning" x="85" y="126">even</text></g>
+          <g class="state" data-state="O"><circle class="outer" cx="250" cy="110" r="31"/><circle class="inner" cx="250" cy="110" r="26"/><text class="state-name" x="250" y="110">O</text><text class="state-meaning" x="250" y="126">odd</text></g>
+        </svg>
+        <figcaption id="transition-detail"></figcaption>
+      </figure>
+      <figure class="network-panel">
+        <h2>McCulloch–Pitts network</h2>
+        <svg id="network" viewBox="32 76 776 443" role="img" aria-labelledby="svg-title svg-desc">
+          <title id="svg-title">Recurrent odd-parity network</title>
+          <desc id="svg-desc">T_start fires only at tick 1. The square input neurons I₀ and I₁ present the bits. The four transition neurons have threshold two and the output neuron P has threshold one. Each arrow adds one tick of delay.</desc>
+          <defs>
+            <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto" markerUnits="userSpaceOnUse"><path d="M0,0 L10,5 L0,10 Z" fill="#7a8993"/></marker>
+            <marker id="live-arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="9" markerHeight="9" orient="auto" markerUnits="userSpaceOnUse"><path d="M0,0 L10,5 L0,10 Z" fill="#a34f09"/></marker>
+            <marker id="network-match-arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="9" markerHeight="9" orient="auto" markerUnits="userSpaceOnUse"><path d="M0,0 L10,5 L0,10 Z" fill="#006b58"/></marker>
+          </defs>
+          <g id="wires">
+              <path class="wire" data-edge="Start E0" d="M183,168 L157,313"/>
+              <path class="wire" data-edge="Start E1" d="M220,136 L356,126"/>
+              <path class="wire" data-edge="I1 E1" d="M343.5,224 L395,156"/>
+              <path class="wire" data-edge="I1 O1" d="M351,271.6 L375,286"/>
+              <path class="wire" data-edge="I0 E0" d="M390,459.3 L200,373"/>
+              <path class="wire" data-edge="I0 O0" d="M450,459.3 L640,373"/>
+              <path class="wire" data-edge="E0 E0" d="M99,371 C34,410 23,284 98,329"/>
+              <path class="wire" data-edge="E0 E1" d="M180,319 Q250,217 384,153"/>
+              <path class="wire" data-edge="E1 O0" d="M455,152 L654,319"/>
+              <path class="wire" data-edge="E1 O1" d="M432,157 Q448,217 432,275"/>
+              <path class="wire" data-edge="O1 E1" d="M408,277 Q392,217 408,159"/>
+              <path class="wire" data-edge="O1 E0" d="M359,321 L212,341"/>
+              <path class="wire" data-edge="O0 O1" d="M629,341 L482,321"/>
+              <path class="wire" data-edge="O0 O0" d="M741,329 C816,284 805,410 742,371"/>
+              <path class="wire" data-edge="E1 Accept" d="M482,127 L614,137"/>
+              <path class="wire" data-edge="O0 Accept" d="M684,314 L659,177"/>
+          </g>
+          <g id="neurons">
+              <g class="neuron" data-id="Start" data-label="T_start" transform="translate(189 138)">
+                <title>T_start fires only at tick 1</title>
+                <circle class="disc" r="30"/><circle class="halo" r="26"/>
+                <text class="name start" y="5" aria-label="T subscript start">T<tspan dy="5" font-size="12">start</tspan></text>
+                
+              </g>
+              <g class="neuron" data-id="I0" data-label="I₀" transform="translate(420 473)">
+                <title>I₀ is externally driven</title>
+                <rect class="disc" x="-29" y="-29" width="58" height="58"/><rect class="halo" x="-25" y="-25" width="50" height="50"/>
+                <text class="name" y="7">I₀</text>
+                
+              </g>
+              <g class="neuron" data-id="I1" data-label="I₁" transform="translate(321 254)">
+                <title>I₁ is externally driven</title>
+                <rect class="disc" x="-29" y="-29" width="58" height="58"/><rect class="halo" x="-25" y="-25" width="50" height="50"/>
+                <text class="name" y="7">I₁</text>
+                
+              </g>
+              <g class="neuron" data-id="E0" data-label="T(E, 0, E)" data-threshold="2" transform="translate(150 350)">
+                <title>T(E, 0, E) has threshold 2</title>
+                <ellipse class="disc" rx="62" ry="35"/><ellipse class="halo" rx="57" ry="30"/>
+                <text class="name transition" y="1">T(E, 0, E)</text>
+                <text class="threshold" y="19">θ = 2</text>
+              </g>
+              <g class="neuron" data-id="E1" data-label="T(E, 1, O)" data-threshold="2" transform="translate(420 122)">
+                <title>T(E, 1, O) has threshold 2</title>
+                <ellipse class="disc" rx="62" ry="35"/><ellipse class="halo" rx="57" ry="30"/>
+                <text class="name transition" y="1">T(E, 1, O)</text>
+                <text class="threshold" y="19">θ = 2</text>
+              </g>
+              <g class="neuron" data-id="O0" data-label="T(O, 0, O)" data-threshold="2" transform="translate(690 350)">
+                <title>T(O, 0, O) has threshold 2</title>
+                <ellipse class="disc" rx="62" ry="35"/><ellipse class="halo" rx="57" ry="30"/>
+                <text class="name transition" y="1">T(O, 0, O)</text>
+                <text class="threshold" y="19">θ = 2</text>
+              </g>
+              <g class="neuron" data-id="O1" data-label="T(O, 1, E)" data-threshold="2" transform="translate(420 312)">
+                <title>T(O, 1, E) has threshold 2</title>
+                <ellipse class="disc" rx="62" ry="35"/><ellipse class="halo" rx="57" ry="30"/>
+                <text class="name transition" y="1">T(O, 1, E)</text>
+                <text class="threshold" y="19">θ = 2</text>
+              </g>
+              <g class="neuron" data-id="Accept" data-label="P" data-threshold="1" transform="translate(652 140)">
+                <title>Output neuron P has threshold 1</title>
+                <circle class="disc" r="36"/><circle class="halo" r="32"/>
+                <text class="name" y="-2">P</text>
+                
+                <text class="threshold" y="16">θ = 1</text>
+              </g>
+          </g>
+        </svg>
+        <figcaption><span><i class="key-dot"></i> Firing now</span><span><b class="key-match">⟶</b> signals to next transition neuron.</span><span><b class="key-arrow">⟶</b> other signals</span></figcaption>
+      </figure>
+      <aside aria-label="Simulation status">
+        <div id="clock">Tick 0 <span>of 7</span></div>
+        <section><h2><label for="word">Input string</label></h2>
+          <div class="word-field">
+            <div class="word-track" aria-hidden="true"><span id="word-read"><span id="word-divider" hidden></span></span></div>
+            <input id="word" type="text" value="10101" pattern="[01]*" autocomplete="off" autocapitalize="off" spellcheck="false" aria-describedby="word-description">
+          </div>
+          <span class="sr-only" id="word-description"></span>
+        </section>
+        <section><h2>Firing neurons</h2><p class="value" id="firing">None</p></section>
+        <section class="verdict" id="verdict"><h2 id="output-heading">Output:</h2><p class="value" id="output">None.</p></section>
+      </aside>
+    </div>
+    <footer>
+      <div class="controls"><button id="back" type="button" disabled>← Back</button><button id="next" type="button">Next tick →</button></div>
+    </footer>
+    <div class="sr-only" id="announcement" aria-live="polite" aria-atomic="true"></div>
+  </main>
+  <script>
+    const byId = id => document.getElementById(id);
+    const input = byId('word');
+    const readPrefix = byId('word-read');
+    const wordDivider = byId('word-divider');
+    const wordTrack = readPrefix.parentElement;
+    let word = '';
+    let valid = true;
+    let lastTick = 0;
+    let tick = 0;
+    const nodes = [...document.querySelectorAll('[data-id]')];
+    const neuronLabels = new Map(nodes.map(node => [node.dataset.id, node.dataset.label]));
+    const dfaEdges = [...document.querySelectorAll('.dfa-edge')];
+    const dfaStates = [...document.querySelectorAll('.state')];
+    const destination = { E0:'E', E1:'O', O0:'O', O1:'E' };
+    const dfaSteps = [];
+    const wires = [...document.querySelectorAll('[data-edge]')].map(element => {
+      const [from, to] = element.dataset.edge.split(' ');
+      return {element, from, to};
+    });
+    const frames = [new Set()];
+    const thresholdNodes = nodes.filter(node => node.hasAttribute('data-threshold'));
+    let editFrame = 0;
+    let lastInputScroll = -1;
+    function alignReadPrefix() {
+      const scroll = input.scrollLeft;
+      if (lastInputScroll === scroll) return;
+      lastInputScroll = scroll;
+      readPrefix.style.transform = 'translateX(' + (-scroll) + 'px)';
+    }
+    function followEditingScroll() {
+      // Native caret moves can scroll the input without firing a scroll event.
+      alignReadPrefix();
+      editFrame = requestAnimationFrame(followEditingScroll);
+    }
+    function updateReadPrefix() {
+      const count = valid ? Math.min(tick, word.length) : 0;
+      const receiving = count > 0 && tick <= word.length;
+      readPrefix.style.setProperty('--read-bits', count);
+      readPrefix.classList.toggle('receiving', receiving);
+      wordDivider.hidden = count === 0;
+      // Leave caret position and horizontal scrolling under native control while editing.
+      if (document.activeElement !== input) {
+        const end = readPrefix.getBoundingClientRect().width;
+        const margin = 5;
+        if (wordDivider.offsetLeft < input.scrollLeft + margin) input.scrollLeft = Math.max(0, wordDivider.offsetLeft - margin);
+        else if (end > input.scrollLeft + wordTrack.clientWidth - margin) input.scrollLeft = end - wordTrack.clientWidth + margin;
+      }
+      alignReadPrefix();
+      const processed = receiving ? count - 1 : count;
+      byId('word-description').textContent = !valid ? 'Use only 0 and 1.'
+        : word.length ? processed + ' of ' + word.length + ' bits processed by the DFA.' +
+          (receiving ? ' Current input bit is ' + word[tick-1] + '.' : '') : 'Empty input (ε).';
+    }
+    function nextFrame(t) {
+      const now = new Set();
+      if (t === 1) now.add('Start');
+      if (t <= word.length) now.add('I' + word[t-1]);
+      for (const neuron of thresholdNodes) {
+        const incoming = wires.filter(wire => wire.to === neuron.dataset.id && frames[t-1].has(wire.from));
+        if (incoming.length >= Number(neuron.dataset.threshold)) now.add(neuron.dataset.id);
+      }
+      return now;
+    }
+    function show(t) {
+      tick = Math.min(lastTick, Math.max(0, t));
+      while (frames.length <= tick) frames.push(nextFrame(frames.length));
+      const active = frames[tick];
+      const previous = frames[tick-1] || frames[0];
+      // Bit k arrives at tick k. Its matching transition neuron fires at k+1.
+      const processed = Math.min(word.length, Math.max(0, tick-1));
+      while (dfaSteps.length < processed) {
+        const source = dfaSteps.length ? destination[dfaSteps[dfaSteps.length-1]] : 'E';
+        dfaSteps.push(source + word[dfaSteps.length]);
+      }
+      const lastEdge = dfaSteps[processed-1];
+      const state = lastEdge ? destination[lastEdge] : 'E';
+      const matched = tick >= 2 && tick <= word.length+1 ? lastEdge : null;
+      for (const edge of dfaEdges) edge.classList.toggle('selected', edge.dataset.transition === matched);
+      for (const circle of dfaStates) circle.classList.toggle('current', valid && circle.dataset.state === state);
+      const firingLabels = nodes.filter(n => active.has(n.dataset.id)).map(n => n.dataset.label);
+      for (const node of nodes) {
+        node.classList.toggle('firing', active.has(node.dataset.id));
+        node.classList.toggle('matched', node.dataset.id === matched && active.has(node.dataset.id));
+      }
+      for (const wire of wires) {
+        const arriving = previous.has(wire.from);
+        wire.element.classList.toggle('arriving', arriving);
+        wire.element.classList.toggle('contributing', arriving && wire.to === matched);
+      }
+      let transitionDetail;
+      if (!valid) transitionDetail = 'Enter a binary string to start.';
+      else if (matched) {
+        const [source, bit] = matched;
+        transitionDetail = 'Bit ' + processed + ': ' + source + ' —' + bit + '→ ' + state;
+      } else if (tick === lastTick) {
+        transitionDetail = 'Readout · final state ' + state + (state === 'E' ? ' (even).' : ' (odd).');
+      } else {
+        transitionDetail = word.length ? 'Start in E. The first transition neuron fires at tick 2.' : 'Empty string (ε) · start state E.';
+      }
+      byId('transition-detail').textContent = matched ? transitionDetail + ' · ' + neuronLabels.get(matched) : transitionDetail;
+      byId('clock').firstChild.nodeValue = 'Tick ' + tick + ' ';
+      byId('clock').querySelector('span').textContent = valid ? 'of ' + lastTick : '';
+      updateReadPrefix();
+      const firingList = byId('firing');
+      firingList.textContent = firingLabels.length ? '' : 'None';
+      firingLabels.forEach((label, index) => {
+        if (index) firingList.append(', ');
+        const item = document.createElement('span');
+        if (label === 'T_start') {
+          const subscript = document.createElement('sub');
+          subscript.textContent = 'start';
+          item.append('T', subscript);
+        } else {
+          item.textContent = label;
+        }
+        firingList.append(item);
+      });
+      const n = tick - 2;
+      const accepted = active.has('Accept');
+      const complete = valid && tick === lastTick;
+      const ready = complete || n > 0;
+      const heading = complete ? 'Output for the entire input (' + (word || 'ε') + '):'
+        : ready ? 'Output for the first ' + n + (n === 1 ? ' bit (' : ' bits (') + word.slice(0, n) + '):'
+        : 'Output:';
+      byId('output-heading').textContent = heading;
+      byId('output').textContent = !ready ? 'None.' : accepted ? 'Accept.' : 'Reject.';
+      byId('verdict').classList.toggle('accept', ready && accepted);
+      byId('back').disabled = tick === 0;
+      byId('next').disabled = !valid;
+      byId('next').textContent = complete ? 'Restart ↺' : 'Next tick →';
+      byId('announcement').textContent = valid ? 'Tick ' + tick + '. ' + transitionDetail + ' Firing neurons: ' + (firingLabels.join(', ') || 'None') + '. ' + heading + ' ' + byId('output').textContent : 'Use only 0 and 1.';
+    }
+    function loadWord() {
+      word = input.value;
+      valid = !/[^01]/.test(word);
+      input.setAttribute('aria-invalid', String(!valid));
+      input.setCustomValidity(valid ? '' : 'Use only 0 and 1.');
+      lastTick = valid ? word.length + 2 : 0;
+      frames.length = 1;
+      dfaSteps.length = 0;
+      show(valid ? 1 : 0);
+    }
+    input.addEventListener('input', loadWord);
+    input.addEventListener('scroll', alignReadPrefix);
+    input.addEventListener('focus', followEditingScroll);
+    input.addEventListener('blur', () => {
+      cancelAnimationFrame(editFrame);
+      requestAnimationFrame(updateReadPrefix);
+    });
+    if ('ResizeObserver' in window) new ResizeObserver(updateReadPrefix).observe(wordTrack);
+    byId('back').addEventListener('click', () => show(tick-1));
+    byId('next').addEventListener('click', () => show(tick === lastTick ? 1 : tick+1));
+    document.addEventListener('click', event => {
+      if (event.target.closest('button, input, label') || window.getSelection()?.toString()) return;
+      if (tick < lastTick) show(tick+1);
+    });
+    document.addEventListener('keydown', event => {
+      if (!valid || event.target === input || event.altKey || event.ctrlKey || event.metaKey) return;
+      const forward = event.key === 'ArrowRight' || event.key === 'PageDown' ||
+        (event.code === 'Space' && !event.target.closest('button'));
+      const backward = event.key === 'ArrowLeft' || event.key === 'PageUp';
+      if (!forward && !backward) return;
+      event.preventDefault();
+      if (!event.repeat) show(tick + (forward ? 1 : -1));
+    });
+    loadWord();
+  </script>
+</body>
+</html>
