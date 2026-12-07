@@ -5,12 +5,22 @@
     <link>https://tao-l.github.io/talks/</link>
       <atom:link href="https://tao-l.github.io/talks/index.xml" rel="self" type="application/rss+xml" />
     <description>Recent &amp; Upcoming Talks</description>
-    <generator>Hugo Blox Builder (https://hugoblox.com)</generator><language>en-us</language><lastBuildDate>Tue, 01 Sep 2026 00:00:00 +0000</lastBuildDate>
+    <generator>Hugo Blox Builder (https://hugoblox.com)</generator><language>en-us</language><lastBuildDate>Thu, 10 Dec 2026 16:00:00 +0800</lastBuildDate>
     <image>
       <url>https://tao-l.github.io/media/icon_hu7729264130191091259.png</url>
       <title>Recent &amp; Upcoming Talks</title>
       <link>https://tao-l.github.io/talks/</link>
     </image>
+    
+    <item>
+      <title>On the Coordination of Value-Maximizing Bidders</title>
+      <link>https://tao-l.github.io/talks/2026-mcsct/</link>
+      <pubDate>Thu, 10 Dec 2026 16:00:00 +0800</pubDate>
+      <guid>https://tao-l.github.io/talks/2026-mcsct/</guid>
+      <description>&lt;p&gt;&lt;strong&gt;Time:&lt;/strong&gt; December 10, 2026, 16:00-16:30 (Macao time, UTC+08:00)&lt;/p&gt;
+&lt;p&gt;&lt;strong&gt;Session:&lt;/strong&gt; Technical Session 4: Artificial Intelligence&lt;/p&gt;
+</description>
+    </item>
     
     <item>
       <title>Information Design with Large Language Models</title>

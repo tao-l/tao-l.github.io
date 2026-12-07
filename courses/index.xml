@@ -314,14 +314,14 @@
       &lt;tr&gt;
           &lt;td style=&#34;text-align: left&#34;&gt;12&lt;/td&gt;
           &lt;td style=&#34;text-align: left&#34;&gt;Nov 30, Dec 2&lt;/td&gt;
-          &lt;td style=&#34;text-align: left&#34;&gt;Computational power of neural networks.&lt;/td&gt;
+          &lt;td style=&#34;text-align: left&#34;&gt;Computational power of neural networks.&lt;br /&gt;Example papers:&lt;br /&gt;&lt;a href=&#34;kleene-1956.pdf&#34;&gt;[Kleene (1956), Representation of Events in Nerve Nets and Finite Automata]&lt;/a&gt;&lt;br /&gt;&lt;a href=&#34;siegelmann-sontag-1995.pdf&#34;&gt;[Siegelmann &amp;amp; Sontag (1995), On the Computational Power of Neural Nets]&lt;/a&gt;&lt;/td&gt;
           &lt;td style=&#34;text-align: left&#34;&gt;&lt;a href=&#34;lecture-23.pdf&#34; title=&#34;Neural Networks and Regular Languages&#34;&gt;Lecture 23 (PDF)&lt;/a&gt;&lt;br&gt;&lt;a href=&#34;mcp-network-odd-parity.html&#34; title=&#34;DFA and MCP network for odd-parity strings&#34;&gt;MCP network demo&lt;/a&gt;&lt;br&gt;&lt;a href=&#34;lecture-24.pdf&#34; title=&#34;Turing Completeness of RNNs&#34;&gt;Lecture 24 (PDF)&lt;/a&gt;&lt;/td&gt;
       &lt;/tr&gt;
       &lt;tr&gt;
           &lt;td style=&#34;text-align: left&#34;&gt;13&lt;/td&gt;
           &lt;td style=&#34;text-align: left&#34;&gt;Dec 7, 9&lt;/td&gt;
-          &lt;td style=&#34;text-align: left&#34;&gt;Computational power of Transformer-based models.&lt;br /&gt;Example papers:&lt;br /&gt;&lt;a href=&#34;https://jmlr.org/papers/v22/20-302.html&#34; target=&#34;_blank&#34; rel=&#34;noopener&#34;&gt;[JMLR’22, Attention is Turing-Complete]&lt;/a&gt;&lt;br /&gt;&lt;a href=&#34;https://arxiv.org/pdf/2510.19315&#34; target=&#34;_blank&#34; rel=&#34;noopener&#34;&gt;[ICLR’26, Transformers are Inherently Succinct]&lt;/a&gt;&lt;/td&gt;
-          &lt;td style=&#34;text-align: left&#34;&gt;Not yet posted&lt;/td&gt;
+          &lt;td style=&#34;text-align: left&#34;&gt;Computational power of Transformer-based models.&lt;br /&gt;Example papers:&lt;br /&gt;&lt;a href=&#34;https://jmlr.org/papers/v22/20-302.html&#34; target=&#34;_blank&#34; rel=&#34;noopener&#34;&gt;[Pérez et al. (2021), Attention is Turing-Complete]&lt;/a&gt;&lt;br /&gt;&lt;a href=&#34;https://arxiv.org/pdf/2510.19315&#34; target=&#34;_blank&#34; rel=&#34;noopener&#34;&gt;[Bergsträßer et al. (2026), Transformers are Inherently Succinct]&lt;/a&gt;&lt;/td&gt;
+          &lt;td style=&#34;text-align: left&#34;&gt;&lt;a href=&#34;lecture-25.pdf&#34; title=&#34;Transformers are Turing Complete&#34;&gt;Lecture 25 (PDF)&lt;/a&gt;&lt;/td&gt;
       &lt;/tr&gt;
       &lt;tr&gt;
           &lt;td style=&#34;text-align: left&#34;&gt;14&lt;/td&gt;
