@@ -368,7 +368,7 @@
           &lt;td style=&#34;text-align: left&#34;&gt;13&lt;/td&gt;
           &lt;td style=&#34;text-align: left&#34;&gt;Dec 7, 9&lt;/td&gt;
           &lt;td style=&#34;text-align: left&#34;&gt;Computational power of Transformer-based models.&lt;br /&gt;Example papers:&lt;br /&gt;&lt;a href=&#34;https://jmlr.org/papers/v22/20-302.html&#34; target=&#34;_blank&#34; rel=&#34;noopener&#34;&gt;[Pérez et al. (2021), Attention is Turing-Complete]&lt;/a&gt;&lt;br /&gt;&lt;a href=&#34;https://arxiv.org/pdf/2510.19315&#34; target=&#34;_blank&#34; rel=&#34;noopener&#34;&gt;[Bergsträßer et al. (2026), Transformers are Inherently Succinct]&lt;/a&gt;&lt;/td&gt;
-          &lt;td style=&#34;text-align: left&#34;&gt;&lt;a href=&#34;lecture-25.pdf&#34; title=&#34;Transformers are Turing Complete&#34;&gt;Lecture 25 (PDF)&lt;/a&gt;&lt;/td&gt;
+          &lt;td style=&#34;text-align: left&#34;&gt;&lt;a href=&#34;lecture-25.pdf&#34; title=&#34;Transformers are Turing Complete&#34;&gt;Lecture 25 (PDF)&lt;/a&gt;&lt;br&gt;&lt;a href=&#34;lecture-26.pdf&#34; title=&#34;Transformers are Turing Complete (cont.)&#34;&gt;Lecture 26 (PDF)&lt;/a&gt;&lt;/td&gt;
       &lt;/tr&gt;
       &lt;tr&gt;
           &lt;td style=&#34;text-align: left&#34;&gt;14&lt;/td&gt;
@@ -955,7 +955,7 @@ These results not only refine previous results in Stackelberg games and contract
 
 
 
-&lt;div id=&#34;chart-639478521&#34; class=&#34;chart&#34;&gt;&lt;/div&gt;
+&lt;div id=&#34;chart-539648127&#34; class=&#34;chart&#34;&gt;&lt;/div&gt;
 &lt;script&gt;
   async function fetchChartJSON() {
     console.debug(&#39;Hugo Blox fetching chart JSON...&#39;)
@@ -973,7 +973,7 @@ These results not only refine previous results in Stackelberg games and contract
 
       fetchChartJSON().then(chart =&gt; {
         console.debug(&#39;Plotting chart...&#39;)
-        window.Plotly.newPlot(&#39;chart-639478521&#39;, chart.data, chart.layout, {responsive: true});
+        window.Plotly.newPlot(&#39;chart-539648127&#39;, chart.data, chart.layout, {responsive: true});
       });
     }, 500 );
   })();
